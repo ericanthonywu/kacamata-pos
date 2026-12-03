@@ -1,11 +1,7 @@
 const db = require('../config/database');
 const barangRepo = require('../repositories/barang.repository');
+const transferStockRepo = require('../repositories/transfer-stock.repository');
 const { todayStr } = require('../utils/date.helper');
-
-/**
- * In-memory store for incoming transfers received from Pusat (session-based)
- */
-const incomingTransfers = [];
 
 /**
  * Get configuration for connecting to Pusat app
@@ -49,7 +45,7 @@ exports.getExportItems = async function () {
  * Get list of incoming transfers received from Pusat
  */
 exports.getIncomingTransfers = function () {
-  return incomingTransfers;
+  return transferStockRepo.findAllIncoming();
 };
 
 /**
@@ -99,22 +95,30 @@ exports.receiveTransfer = async function (data) {
     }
 
     const totalQty = results.reduce((sum, r) => sum + r.qty, 0);
-    const transferRecord = {
-      id: 'TRF-IN-' + Date.now(),
-      tanggal: todayStr(),
-      time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-      source: data.source || 'Gudang KL (Pusat)',
-      notes: data.notes || '',
-      total_items: results.length,
-      total_qty: totalQty,
-      items: results
-    };
+    const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-    incomingTransfers.unshift(transferRecord);
+    const header = await transferStockRepo.createIncomingRecord(
+      {
+        tanggal: todayStr(),
+        time: timeStr,
+        source: data.source || 'Gudang KL (Pusat)',
+        notes: data.notes || '',
+        total_items: results.length,
+        total_qty: totalQty,
+      },
+      results.map((r) => ({
+        barang_id: r.barang_id,
+        nama_barang: r.nama_barang,
+        qty: r.qty,
+        old_qty: r.old_qty,
+        new_qty: r.new_qty,
+      })),
+      trx
+    );
 
     return {
       success: true,
-      transfer_id: transferRecord.id,
+      transfer_id: header.id,
       total_items: results.length,
       total_qty: totalQty,
       results: results,

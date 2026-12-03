@@ -7,7 +7,7 @@ const { ok, fail } = require('../utils/response');
  */
 exports.index = async function (req, res, next) {
   try {
-    const incomingList = transferStockService.getIncomingTransfers();
+    const incomingList = await transferStockService.getIncomingTransfers();
     const barangList = await barangService.getAll();
     const pusatConfig = transferStockService.getPusatConfig();
     res.render('transfer-stock/index', {
