@@ -68,9 +68,9 @@
     <span><i class="bi bi-inbox me-2 text-primary"></i>Riwayat Penerimaan Stok dari Gudang KL</span>
     <span class="badge bg-primary"><%= incomingList.length %> Kiriman</span>
   </div>
-  <div class="card-body p-0">
+  <div class="card-body p-3">
     <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
+      <table id="tblTransferStock" class="table table-hover align-middle mb-0" style="width:100%">
         <thead class="table-light small text-uppercase">
           <tr>
             <th style="width: 5%;">#</th>
@@ -132,5 +132,46 @@
     </div>
   </div>
 </div>
+
+<% if (incomingList && incomingList.length > 0) { %>
+<script>
+  $(function () {
+    $('#tblTransferStock').DataTable({
+      order: [[0, 'asc']],
+      lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
+      layout: {
+        topStart: {
+          pageLength: {},
+          buttons: {}
+        },
+        topEnd: 'search',
+        bottomStart: 'info',
+        bottomEnd: 'paging'
+      },
+      buttons: [
+        {
+          extend: 'excelHtml5',
+          text: '<i class="bi bi-file-earmark-excel"></i> Excel',
+          className: 'btn btn-success btn-sm',
+          exportOptions: { columns: [0, 1, 2, 3, 4, 5] }
+        },
+        {
+          extend: 'csvHtml5',
+          text: '<i class="bi bi-filetype-csv"></i> CSV',
+          className: 'btn btn-info btn-sm',
+          exportOptions: { columns: [0, 1, 2, 3, 4, 5] }
+        },
+        {
+          extend: 'print',
+          text: '<i class="bi bi-printer"></i> Print',
+          className: 'btn btn-secondary btn-sm',
+          exportOptions: { columns: [0, 1, 2, 3, 4, 5], stripHtml: false }
+        }
+      ],
+      language: dtLanguageID
+    });
+  });
+</script>
+<% } %>
 
 <%- include('../partials/bottom') %>
