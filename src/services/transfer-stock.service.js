@@ -115,12 +115,6 @@ exports.receiveTransfer = async function (data) {
       results.map((r) => ({
         barang_id: r.barang_id,
         nama_barang: r.nama_barang,
-        sph_r: r.sph_r,
-        sph_l: r.sph_l,
-        cyl_r: r.cyl_r,
-        cyl_l: r.cyl_l,
-        add_r: r.add_r,
-        add_l: r.add_l,
         qty: r.qty,
         old_qty: r.old_qty,
         new_qty: r.new_qty,
