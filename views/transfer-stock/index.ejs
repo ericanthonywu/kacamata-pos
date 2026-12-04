@@ -109,8 +109,14 @@
                 <td>
                   <ul class="list-unstyled mb-0 ps-1">
                     <% (item.items || []).forEach(function(sub) { %>
+                      <%
+                        var subSph = sub.sph_r || sub.sph_l || '';
+                        var subCyl = sub.cyl_r || sub.cyl_l || '';
+                        var subAdd = sub.add_r || sub.add_l || '';
+                        var subRx = (subSph || subCyl || subAdd) ? (' (SPH: ' + (subSph || '-') + ' CYL: ' + (subCyl || '-') + ' ADD: ' + (subAdd || '-') + ')') : '';
+                      %>
                       <li class="py-1 border-bottom border-light-subtle d-flex justify-content-between align-items-center">
-                        <span><strong><%= sub.nama_barang %></strong></span>
+                        <span><strong><%= sub.nama_barang %></strong><% if (subRx) { %><span class="text-primary small"><%= subRx %></span><% } %></span>
                         <span class="badge bg-light text-dark border ms-2">+<%= sub.qty %> Pcs</span>
                       </li>
                     <% }); %>
