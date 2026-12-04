@@ -4,23 +4,6 @@ const transferStockRepo = require('../repositories/transfer-stock.repository');
 const { todayStr } = require('../utils/date.helper');
 
 /**
- * Get configuration for connecting to Pusat app
- */
-exports.getPusatConfig = function () {
-  let rawUrl = process.env.PUSAT_APP_URL || process.env.EXTERNAL_STOCK_APP_URL || 'http://localhost:9090';
-  rawUrl = rawUrl.trim().replace(/\/$/, '');
-  let apiUrl = rawUrl;
-  if (!apiUrl.includes('/api/stock-transfer')) {
-    apiUrl = apiUrl + '/api/stock-transfer';
-  }
-  return {
-    configured: Boolean(process.env.PUSAT_APP_URL || process.env.EXTERNAL_STOCK_APP_URL),
-    url: apiUrl,
-    host: rawUrl.replace('/api/stock-transfer', '')
-  };
-};
-
-/**
  * Returns formatted list of local barang for Pusat's inter-app query
  * Endpoint: GET /api/stock-transfer/items
  */

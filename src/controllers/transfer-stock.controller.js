@@ -1,5 +1,4 @@
 const transferStockService = require('../services/transfer-stock.service');
-const barangService = require('../services/barang.service');
 const { ok, fail } = require('../utils/response');
 
 /**
@@ -8,14 +7,10 @@ const { ok, fail } = require('../utils/response');
 exports.index = async function (req, res, next) {
   try {
     const incomingList = await transferStockService.getIncomingTransfers();
-    const barangList = await barangService.getAll();
-    const pusatConfig = transferStockService.getPusatConfig();
     res.render('transfer-stock/index', {
       title: 'Transfer Stock',
       activePage: 'transfer-stock',
-      incomingList: incomingList,
-      barangList: barangList,
-      pusatConfig: pusatConfig
+      incomingList: incomingList
     });
   } catch (err) {
     next(err);
