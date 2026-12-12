@@ -195,6 +195,14 @@
     var isDp = $('#status_bayar').val() === 'dp';
     var dpAmount = isDp ? (parseFloat($('#dp_amount').val().replace(/[^0-9]/g, '')) || 0) : 0;
     
+    if (isDp && subtotal > 0 && dpAmount === subtotal) {
+      $('#status_bayar').val('lunas');
+      $('#dp_amount').val('0');
+      toggleDP();
+      dpAmount = 0;
+      showToast('DP sama dengan total tagihan, status otomatis menjadi Lunas', 'success');
+    }
+
     $('#subtotalDisplay').text(fmtRp(subtotal));
     $('#totalDisplay').text(fmtRp(subtotal - dpAmount));
   }

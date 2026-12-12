@@ -67,13 +67,27 @@ exports.create = async function (data, userId) {
       warnings.push(`Pemberitahuan: Stok barang "${barang.nama_barang}" saat ini sedang kosong (0). Transaksi tetap berhasil dicatat.`);
   }
 
-  // Pre-fetch sales jika status lunas (minimasi durasi transaksi)
-  let salesRecord = null;
-  if (data.sales_id && (data.status_bayar || 'lunas') === 'lunas')
-    salesRecord = await salesRepo.findById(data.sales_id);
-
   const bpjsAmount = parseFloat(data.bpjs) || 0;
   const total = subtotal - bpjsAmount;
+
+  // Normalisasi status: DP yang sama dengan total tagihan otomatis menjadi lunas
+  let statusBayar = data.status_bayar || 'lunas';
+  let dpAmount = parseFloat(data.dp) || 0;
+  if (statusBayar === 'dp') {
+    if (dpAmount < 0)
+      throw Object.assign(new Error('Jumlah DP tidak valid'), { status: 400 });
+    if (dpAmount > total)
+      throw Object.assign(new Error('Jumlah DP tidak boleh melebihi total tagihan'), { status: 400 });
+    if (total > 0 && dpAmount === total) {
+      statusBayar = 'lunas';
+      dpAmount = 0;
+    }
+  }
+
+  // Pre-fetch sales jika status lunas (minimasi durasi transaksi)
+  let salesRecord = null;
+  if (data.sales_id && statusBayar === 'lunas')
+    salesRecord = await salesRepo.findById(data.sales_id);
   const no_nota = await penjualanRepo.generateNotaNumber(data.is_b2b);
 
   const penjualanData = {
@@ -87,8 +101,8 @@ exports.create = async function (data, userId) {
     subtotal,
     bpjs: bpjsAmount,
     total,
-    status_bayar: data.status_bayar || 'lunas',
-    dp: parseFloat(data.dp) || 0,
+    status_bayar: statusBayar,
+    dp: dpAmount,
     sph_r: data.sph_r || null,
     sph_l: data.sph_l || null,
     cyl_r: data.cyl_r || null,
