@@ -4,6 +4,7 @@ const salesService = require('../services/sales.service');
 const barangService = require('../services/barang.service');
 const metodePembayaranService = require('../services/metode-pembayaran.service');
 const { ok, fail } = require('../utils/response');
+const { getActorFromReq } = require('../utils/audit-logger');
 
 exports.index = async function (req, res, next) {
   try {
@@ -102,7 +103,7 @@ exports.createForm = async function (req, res, next) {
 
 exports.store = async function (req, res) {
   try {
-    const result = await penjualanService.create(req.body, req.session.user.id);
+    const result = await penjualanService.create(req.body, req.session.user.id, getActorFromReq(req));
     ok(res, result, 201);
   } catch (err) { fail(res, err); }
 };
@@ -125,14 +126,14 @@ exports.getByNoNota = async function (req, res) {
 
 exports.destroy = async function (req, res) {
   try {
-    await penjualanService.del(req.params.id);
+    await penjualanService.del(req.params.id, getActorFromReq(req));
     ok(res);
   } catch (err) { fail(res, err); }
 };
 
 exports.updateMetodePembayaran = async function (req, res) {
   try {
-    await penjualanService.updateMetodePembayaran(req.params.id, req.body.metode_bayar_id);
+    await penjualanService.updateMetodePembayaran(req.params.id, req.body.metode_bayar_id, getActorFromReq(req));
     ok(res);
   } catch (err) { fail(res, err); }
 };

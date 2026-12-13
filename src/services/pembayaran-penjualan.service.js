@@ -7,11 +7,12 @@ const komisiSalesRepo = require('../repositories/komisi-sales.repository');
 const salesRepo = require('../repositories/sales.repository');
 const { buildKomisiRows } = require('../utils/komisi.helper');
 const { todayStr } = require('../utils/date.helper');
+const { auditLog } = require('../utils/audit-logger');
 
 exports.getByPenjualanId = function (penjualanId) { return pembayaranRepo.findByPenjualanId(penjualanId); };
 exports.getUnpaid = function (query) { return pembayaranRepo.findUnpaidPenjualan(query); };
 
-exports.create = async function (data) {
+exports.create = async function (data, actor = null) {
   if (!data.penjualan_id)
     throw Object.assign(new Error('Penjualan harus dipilih'), { status: 400 });
   if (!data.jumlah_bayar || parseFloat(data.jumlah_bayar) <= 0)
@@ -21,7 +22,7 @@ exports.create = async function (data) {
   if (!penjualan)
     throw Object.assign(new Error('Penjualan tidak ditemukan'), { status: 400 });
 
-  return db.transaction(async (trx) => {
+  const result = await db.transaction(async (trx) => {
     // 1. Insert payment
     const payment = await pembayaranRepo.insert(trx, {
       penjualan_id: data.penjualan_id,
@@ -63,14 +64,31 @@ exports.create = async function (data) {
       }
     }
 
-    return payment;
+    return { payment, newStatus, totalPaid: parseFloat(totalPaid.total || 0) };
   });
+
+  await auditLog(
+    'PEMBAYARAN_PENJUALAN_CREATE',
+    actor,
+    { entity: 'pembayaran_penjualan', id: result.payment.id, penjualan_id: penjualan.id, no_nota: penjualan.no_nota },
+    {
+      jumlah_bayar: parseFloat(result.payment.jumlah_bayar),
+      tanggal_bayar: result.payment.tanggal_bayar,
+      keterangan: result.payment.keterangan,
+      metode_bayar_id: result.payment.metode_bayar_id,
+      total_paid_after: result.totalPaid,
+      status_before: penjualan.status_bayar,
+      status_after: result.newStatus,
+    }
+  );
+
+  return result.payment;
 };
 
-exports.del = async function (id) {
-  return db.transaction(async (trx) => {
+exports.del = async function (id, actor = null) {
+  const snapshot = await db.transaction(async (trx) => {
     const payment = await pembayaranRepo.findById(trx, id);
-    if (!payment) return;
+    if (!payment) return null;
 
     // 1. Delete payment
     await pembayaranRepo.deleteById(trx, id);
@@ -91,5 +109,26 @@ exports.del = async function (id) {
     if (penjualan.status_bayar === 'lunas' && newStatus !== 'lunas') {
       await komisiSalesRepo.deleteByPenjualanId(trx, penjualan.id);
     }
+
+    return { payment, penjualan, paid, newStatus };
   });
+
+  if (!snapshot) {
+    await auditLog('PEMBAYARAN_PENJUALAN_DELETE_NOT_FOUND', actor, { entity: 'pembayaran_penjualan', id });
+    return;
+  }
+
+  await auditLog(
+    'PEMBAYARAN_PENJUALAN_DELETE',
+    actor,
+    { entity: 'pembayaran_penjualan', id: snapshot.payment.id, penjualan_id: snapshot.payment.penjualan_id, no_nota: snapshot.penjualan?.no_nota },
+    {
+      jumlah_bayar: parseFloat(snapshot.payment.jumlah_bayar),
+      tanggal_bayar: snapshot.payment.tanggal_bayar,
+      keterangan: snapshot.payment.keterangan,
+      total_paid_after: snapshot.paid,
+      status_before: snapshot.penjualan?.status_bayar,
+      status_after: snapshot.newStatus,
+    }
+  );
 };

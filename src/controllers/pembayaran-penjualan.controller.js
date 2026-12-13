@@ -2,6 +2,7 @@ const service = require('../services/pembayaran-penjualan.service');
 const penjualanService = require('../services/penjualan.service');
 const metodeService = require('../services/metode-pembayaran.service');
 const { ok, fail } = require('../utils/response');
+const { getActorFromReq } = require('../utils/audit-logger');
 
 // Page 1: List of all unpaid penjualan (DP/Belum Lunas)
 exports.index = async function (req, res, next) {
@@ -33,14 +34,14 @@ exports.bayarForm = async function (req, res, next) {
 
 exports.store = async function (req, res) {
   try {
-    const result = await service.create(req.body);
+    const result = await service.create(req.body, getActorFromReq(req));
     ok(res, result, 201);
   } catch (err) { fail(res, err); }
 };
 
 exports.destroy = async function (req, res) {
   try {
-    await service.del(req.params.id);
+    await service.del(req.params.id, getActorFromReq(req));
     ok(res);
   } catch (err) { fail(res, err); }
 };

@@ -10,6 +10,7 @@ const barangRepo = require('../repositories/barang.repository');
 const salesRepo = require('../repositories/sales.repository');
 const { buildKomisiRows } = require('../utils/komisi.helper');
 const { todayStr } = require('../utils/date.helper');
+const { auditLog } = require('../utils/audit-logger');
 
 exports.getAll = function () { return penjualanRepo.findAll(); };
 exports.getDatatablesData = function (params) { return penjualanRepo.getDatatablesData(params); };
@@ -33,7 +34,7 @@ exports.getByNoNota = async function (noNota) {
   return { ...res, store_name: 'OPTIK SENTRAL KETAPANG' };
 };
 
-exports.create = async function (data, userId) {
+exports.create = async function (data, userId, actor = null) {
   if (!data.items || data.items.length === 0)
     throw Object.assign(new Error('Minimal satu item harus diisi'), { status: 400 });
 
@@ -192,11 +193,29 @@ exports.create = async function (data, userId) {
 
   const result = await exports.getById(penjualan.id);
   result.warnings = warnings;
+
+  await auditLog(
+    'PENJUALAN_CREATE',
+    actor || { user_id: userId ?? null },
+    { entity: 'penjualan', id: penjualan.id, no_nota: penjualan.no_nota },
+    {
+      order_date: penjualan.order_date,
+      total: parseFloat(penjualan.total),
+      dp: parseFloat(penjualan.dp || 0),
+      status_bayar: penjualan.status_bayar,
+      is_b2b: Boolean(penjualan.is_b2b),
+      item_count: items.length,
+    }
+  );
+
   return result;
 };
 
-exports.del = async function (id) {
-  return db.transaction(async (trx) => {
+exports.del = async function (id, actor = null) {
+  const snapshot = await db.transaction(async (trx) => {
+    const existing = await penjualanRepo.findByIdWithTrx(trx, id);
+    if (!existing) return null;
+
     // 1. Revert and delete retur
     const returIds = await penjualanReturRepo.pluckIdsByPenjualanId(trx, id);
     if (returIds.length > 0) {
@@ -224,14 +243,43 @@ exports.del = async function (id) {
     await kasRepo.deleteByPenjualanId(trx, id);
     await pembayaranPenjualanRepo.deleteByPenjualanId(trx, id);
     await penjualanRepo.deleteById(trx, id);
+
+    return { existing, deleted_retur_count: returIds.length, deleted_detail_count: details.length };
   });
+
+  if (!snapshot) {
+    await auditLog('PENJUALAN_DELETE_NOT_FOUND', actor, { entity: 'penjualan', id });
+    return;
+  }
+
+  await auditLog(
+    'PENJUALAN_DELETE',
+    actor,
+    { entity: 'penjualan', id: snapshot.existing.id, no_nota: snapshot.existing.no_nota },
+    {
+      order_date: snapshot.existing.order_date,
+      total: parseFloat(snapshot.existing.total),
+      dp: parseFloat(snapshot.existing.dp || 0),
+      status_bayar: snapshot.existing.status_bayar,
+      is_b2b: Boolean(snapshot.existing.is_b2b),
+      deleted_retur_count: snapshot.deleted_retur_count,
+      deleted_detail_count: snapshot.deleted_detail_count,
+    }
+  );
 };
 
-exports.updateMetodePembayaran = async function (id, metode_bayar_id) {
-  return db.transaction(async (trx) => {
+exports.updateMetodePembayaran = async function (id, metode_bayar_id, actor = null) {
+  await db.transaction(async (trx) => {
     const val = metode_bayar_id || null;
     await penjualanRepo.update(trx, id, { metode_bayar_id: val });
     await pembayaranPenjualanRepo.updateMetodeBayarWhereNull(trx, id, val);
     await kasRepo.updateMetodeBayarWhereNull(trx, id, val);
   });
+
+  await auditLog(
+    'PENJUALAN_UPDATE_METODE',
+    actor,
+    { entity: 'penjualan', id },
+    { metode_bayar_id: metode_bayar_id || null }
+  );
 };

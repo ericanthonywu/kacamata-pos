@@ -7,6 +7,6 @@ const { requireAdmin } = require('../middleware/rbac');
 router.get('/', auth, c.index);
 router.get('/bayar/:id', auth, c.bayarForm);
 router.post('/', auth, c.store);
-router.delete('/:id', requireAdmin, c.destroy);
+router.delete('/:id', auth, requireAdmin, c.destroy);
 
 module.exports = router;
