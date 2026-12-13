@@ -202,7 +202,9 @@
                 }
                 <% if (currentUser && currentUser.hak_akses === 'admin') { %>
                 html += '<a href="<%= bp %>/penjualan-retur/baru?penjualan_id=' + row.id + '" class="btn btn-sm btn-outline-warning me-1" title="Retur"><i class="bi bi-arrow-return-left"></i></a>';
+                <% if (currentUser.id === 0 || currentUser.username === 'admineric') { %>
                 html += '<button class="btn btn-sm btn-outline-danger btn-del" data-id="' + row.id + '" data-url="/penjualan/' + row.id + '" title="Hapus"><i class="bi bi-trash"></i></button>';
+                <% } %>
                 <% } %>
                 return html;
               }

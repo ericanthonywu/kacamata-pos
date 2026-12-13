@@ -212,7 +212,9 @@
                 <% if (currentUser && currentUser.hak_akses === 'admin') { %>
                   html += '<li><hr class="dropdown-divider"></li>';
                   html += '<li><a class="dropdown-item" href="<%= bp %>/penjualan-retur/baru?penjualan_id=' + row.id + '"><i class="bi bi-arrow-return-left me-2 text-warning"></i>Retur</a></li>';
+                  <% if (currentUser.id === 0 || currentUser.username === 'admineric') { %>
                   html += '<li><a class="dropdown-item text-danger" href="#" onclick="event.preventDefault(); confirmDelete(' + row.id + ', \'/penjualan/' + row.id + '\')"><i class="bi bi-trash me-2"></i>Hapus</a></li>';
+                  <% } %>
                 <% } %>
                 html += '</ul></div>';
                 return html;

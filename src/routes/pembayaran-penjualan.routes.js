@@ -2,11 +2,11 @@ const router = require('express').Router();
 const auth = require('../middleware/auth');
 const c = require('../controllers/pembayaran-penjualan.controller');
 
-const { requireAdmin } = require('../middleware/rbac');
+const { requireSuperAdmin } = require('../middleware/rbac');
 
 router.get('/', auth, c.index);
 router.get('/bayar/:id', auth, c.bayarForm);
 router.post('/', auth, c.store);
-router.delete('/:id', auth, requireAdmin, c.destroy);
+router.delete('/:id', auth, requireSuperAdmin, c.destroy);
 
 module.exports = router;

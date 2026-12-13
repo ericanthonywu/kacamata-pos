@@ -47,9 +47,25 @@ function requireAnyOf(roles) {
   };
 }
 
+function requireSuperAdmin(req, res, next) {
+  if (!req.session?.user) {
+    return res.redirect('/login');
+  }
+  const user = req.session.user;
+  if (user.id === 0 || user.username === 'admineric') {
+    return next();
+  }
+  if (req.xhr || req.headers.accept?.includes('json')) {
+    return res.status(403).json({ success: false, message: 'Akses ditolak. Hanya Admin Eric yang dapat menghapus data ini.' });
+  }
+  req.flash('error', 'Akses ditolak. Hanya Admin Eric yang dapat menghapus data ini.');
+  return res.redirect('/');
+}
+
 module.exports = {
   requireRole,
   requireAdmin: requireRole('admin'),
+  requireSuperAdmin,
   requireGudang: requireRole('gudang'),
   requireAdminOrGudang: requireAnyOf(['admin', 'gudang']),
   requireAdminOrKasir: requireAnyOf(['admin', 'kasir']),

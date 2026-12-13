@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const auth = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/rbac');
+const { requireAdmin, requireSuperAdmin } = require('../middleware/rbac');
 const c = require('../controllers/penjualan.controller');
 
 router.get('/toko', auth, c.tokoIndex);
@@ -14,6 +14,6 @@ router.get('/baru', auth, c.createForm);
 router.post('/', auth, c.store);
 router.get('/:id', auth, c.show);
 router.put('/:id/metode-pembayaran', auth, c.updateMetodePembayaran);
-router.delete('/:id', auth, requireAdmin, c.destroy);
+router.delete('/:id', auth, requireSuperAdmin, c.destroy);
 
 module.exports = router;
