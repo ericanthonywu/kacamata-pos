@@ -103,7 +103,7 @@
                     <th>Jumlah</th>
                     <th>Metode</th>
                     <th>Keterangan</th>
-                    <% if (currentUser && (currentUser.id === 0 || currentUser.username === 'admineric')) { %>
+                    <% if (currentUser && currentUser.hak_akses === 'admin') { %>
                     <th></th>
                     <% } %>
                   </tr>
@@ -123,7 +123,7 @@
                       <td class="small">
                         <%= p.keterangan || '-' %>
                       </td>
-                      <% if (currentUser && (currentUser.id === 0 || currentUser.username === 'admineric')) { %>
+                      <% if (currentUser && currentUser.hak_akses === 'admin') { %>
                       <td><button class="btn btn-sm btn-outline-danger" onclick="hapusBayar(<%= p.id %>, this)"><i
                             class="bi bi-trash"></i></button></td>
                       <% } %>
