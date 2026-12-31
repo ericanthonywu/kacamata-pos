@@ -96,41 +96,43 @@
           <% if (payments.length===0) { %>
             <div class="text-center text-muted py-4">Belum ada pembayaran</div>
             <% } else { %>
-              <table class="table table-sm table-hover mb-0">
-                <thead>
-                  <tr>
-                    <th>Tanggal</th>
-                    <th>Jumlah</th>
-                    <th>Metode</th>
-                    <th>Keterangan</th>
-                    <% if (currentUser && currentUser.hak_akses === 'admin') { %>
-                    <th></th>
-                    <% } %>
-                  </tr>
-                </thead>
-                <tbody>
-                  <% payments.forEach(function(p) { %>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                  <thead>
                     <tr>
-                      <td>
-                        <%= fmtDate(p.tanggal_bayar) %>
-                      </td>
-                      <td class="text-success fw-bold">
-                        <%= fmtRp(p.jumlah_bayar) %>
-                      </td>
-                      <td>
-                        <%= p.metode_pembayaran_nama || '-' %>
-                      </td>
-                      <td class="small">
-                        <%= p.keterangan || '-' %>
-                      </td>
+                      <th>Tanggal</th>
+                      <th>Jumlah</th>
+                      <th>Metode</th>
+                      <th>Keterangan</th>
                       <% if (currentUser && currentUser.hak_akses === 'admin') { %>
-                      <td><button class="btn btn-sm btn-outline-danger" onclick="hapusBayar(<%= p.id %>, this)"><i
-                            class="bi bi-trash"></i></button></td>
+                      <th></th>
                       <% } %>
                     </tr>
-                    <% }); %>
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    <% payments.forEach(function(p) { %>
+                      <tr>
+                        <td>
+                          <%= fmtDate(p.tanggal_bayar) %>
+                        </td>
+                        <td class="text-success fw-bold">
+                          <%= fmtRp(p.jumlah_bayar) %>
+                        </td>
+                        <td>
+                          <%= p.metode_pembayaran_nama || '-' %>
+                        </td>
+                        <td class="small">
+                          <%= p.keterangan || '-' %>
+                        </td>
+                        <% if (currentUser && currentUser.hak_akses === 'admin') { %>
+                        <td><button class="btn btn-sm btn-outline-danger" onclick="hapusBayar(<%= p.id %>, this)"><i
+                              class="bi bi-trash"></i></button></td>
+                        <% } %>
+                      </tr>
+                      <% }); %>
+                  </tbody>
+                </table>
+              </div>
               <% } %>
         </div>
       </div>
