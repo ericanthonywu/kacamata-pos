@@ -201,10 +201,10 @@
               className: 'text-center',
               render: function (data, type, row) {
                 var html = '<div class="dropdown">';
-                html += '<button class="btn btn-sm btn-outline-secondary border-0" type="button" data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed"}\' aria-expanded="false" title="Aksi">';
+                html += '<button class="btn btn-sm btn-outline-secondary border-0" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" title="Aksi">';
                 html += '<i class="bi bi-three-dots-vertical"></i>';
                 html += '</button>';
-                html += '<ul class="dropdown-menu dropdown-menu-end shadow-sm">';
+                html += '<ul class="dropdown-menu shadow-sm">';
                 html += '<li><a class="dropdown-item" href="#" onclick="event.preventDefault(); showDetail(' + row.id + ')"><i class="bi bi-eye me-2 text-info"></i>Lihat Detail</a></li>';
                 html += '<li><a class="dropdown-item" href="#" onclick="event.preventDefault(); printNota(' + row.id + ', this)"><i class="bi bi-printer me-2 text-secondary"></i>Print Nota</a></li>';
                 if (row.status_bayar !== 'lunas') {
@@ -223,6 +223,108 @@
           ],
           language: dtLanguageID
         });
+
+        // Portal dropdown menu to body so .table-responsive never clips it on mobile
+        var activeDropdownPortal = null;
+        function restoreActiveDropdownPortal() {
+          if (!activeDropdownPortal) return;
+          var p = activeDropdownPortal;
+          activeDropdownPortal = null;
+          if (p.$menu && p.$parent && p.$parent.length) {
+            p.$menu.css({
+              position: '',
+              top: '',
+              left: '',
+              right: '',
+              bottom: '',
+              transform: '',
+              margin: '',
+              zIndex: '',
+              visibility: ''
+            });
+            if (p.$next && p.$next.length && p.$next.parent().is(p.$parent)) {
+              p.$menu.insertBefore(p.$next);
+            } else {
+              p.$parent.append(p.$menu);
+            }
+          }
+        }
+
+        $('#tblPenjualan').on('show.bs.dropdown', '.dropdown', function () {
+          var $dropdown = $(this);
+          var $btn = $dropdown.find('[data-bs-toggle="dropdown"]');
+          var $menu = $dropdown.find('.dropdown-menu');
+          if (!$btn.length || !$menu.length) return;
+
+          restoreActiveDropdownPortal();
+          activeDropdownPortal = {
+            $btn: $btn,
+            $menu: $menu,
+            $parent: $dropdown,
+            $next: $menu.next()
+          };
+
+          $menu.css({
+            position: 'fixed',
+            top: '0px',
+            left: '0px',
+            right: 'auto',
+            bottom: 'auto',
+            transform: 'none',
+            margin: '0',
+            zIndex: 1050,
+            visibility: 'hidden'
+          }).appendTo('body');
+        });
+
+        $('#tblPenjualan').on('shown.bs.dropdown', '.dropdown', function () {
+          if (!activeDropdownPortal || !activeDropdownPortal.$parent.is(this)) return;
+          var $btn = activeDropdownPortal.$btn;
+          var $menu = activeDropdownPortal.$menu;
+          var rect = $btn[0].getBoundingClientRect();
+          var menuW = $menu.outerWidth() || 180;
+          var menuH = $menu.outerHeight() || 200;
+          var vw = window.innerWidth;
+          var vh = window.innerHeight;
+          var pad = 8;
+
+          var left = rect.right - menuW;
+          if (left < pad) left = pad;
+          if (left + menuW > vw - pad) left = Math.max(pad, vw - menuW - pad);
+
+          var top = rect.bottom + 4;
+          if (top + menuH > vh - pad && rect.top > menuH + pad) {
+            top = rect.top - menuH - 4;
+          } else if (top + menuH > vh - pad) {
+            top = Math.max(pad, vh - menuH - pad);
+          }
+
+          $menu.css({
+            top: Math.round(top) + 'px',
+            left: Math.round(left) + 'px',
+            visibility: ''
+          });
+        });
+
+        $('#tblPenjualan').on('hidden.bs.dropdown', '.dropdown', function () {
+          if (activeDropdownPortal && activeDropdownPortal.$parent.is(this)) {
+            restoreActiveDropdownPortal();
+          }
+        });
+
+        function closeActiveDropdown() {
+          if (!activeDropdownPortal) return;
+          var inst = bootstrap.Dropdown.getInstance(activeDropdownPortal.$btn[0]);
+          if (inst) {
+            inst.hide();
+          } else {
+            restoreActiveDropdownPortal();
+          }
+        }
+
+        $('#tblPenjualan').closest('.table-responsive').on('scroll', closeActiveDropdown);
+        $(window).on('scroll resize', closeActiveDropdown);
+        table.on('draw.dt', restoreActiveDropdownPortal);
 
       });
 
