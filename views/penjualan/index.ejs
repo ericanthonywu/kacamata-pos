@@ -320,7 +320,7 @@
           }
         }
 
-        $('#tblPenjualan').closest('.table-responsive, .dt-layout-full').on('scroll', closeActiveDropdown);
+        $('#tblPenjualan').closest('.table-responsive, .dt-layout-full, .col-12').on('scroll', closeActiveDropdown);
         $(window).on('scroll resize', closeActiveDropdown);
         table.on('draw.dt', restoreActiveDropdownPortal);
 

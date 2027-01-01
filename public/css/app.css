@@ -364,10 +364,16 @@ body {
     opacity: 1;
   }
 
+  div.dt-container .row > .col-12:has(> table.dataTable),
   div.dt-container .dt-layout-table > .dt-layout-full {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     max-width: 100%;
+  }
+
+  div.dt-container .row > .col-12:has(> table.dataTable) > table.dataTable {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
   }
 
   div.dt-container table.dataTable thead th,
