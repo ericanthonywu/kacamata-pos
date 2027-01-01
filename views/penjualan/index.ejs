@@ -2,8 +2,8 @@
   Date(d).toLocaleDateString('id-ID') : '-' ; } %>
   <%- include('../partials/top', { title, activePage }) %>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <div class="d-flex gap-2 align-items-center">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div class="d-flex flex-wrap gap-2 align-items-center">
         <label class="mb-0 fw-bold">Filter:</label>
         <select id="filterStatus" class="form-select form-select-sm" style="width:130px">
           <option value="">Semua Status</option>
@@ -21,27 +21,25 @@
       <a href="<%= bp %>/penjualan/baru" class="btn btn-primary btn-sm"><i class="bi bi-plus"></i> Penjualan Baru</a>
     </div>
 
-    <div class="card p-3" style="overflow: visible;">
-      <div class="table-responsive">
-        <table id="tblPenjualan" class="table table-hover mb-0" style="width:100%">
-          <thead>
-            <tr>
-              <th>Tanggal</th>
-              <th>No. Nota</th>
-              <th>Pelanggan</th>
-              <th>Total</th>
-              <th>BPJS</th>
-              <th>DP</th>
-              <th>Metode Bayar</th>
-              <th>Sisa Bayar</th>
-              <th>Status</th>
-              <th>Sales</th>
-              <th style="width:60px">Aksi</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
+    <div class="card p-2 p-md-3" style="overflow: visible;">
+      <table id="tblPenjualan" class="table table-hover mb-0" style="width:100%">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>No. Nota</th>
+            <th>Pelanggan</th>
+            <th>Total</th>
+            <th>BPJS</th>
+            <th>DP</th>
+            <th>Metode Bayar</th>
+            <th>Sisa Bayar</th>
+            <th>Status</th>
+            <th>Sales</th>
+            <th style="width:60px">Aksi</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </div>
 
 
@@ -322,7 +320,7 @@
           }
         }
 
-        $('#tblPenjualan').closest('.table-responsive').on('scroll', closeActiveDropdown);
+        $('#tblPenjualan').closest('.table-responsive, .dt-layout-full').on('scroll', closeActiveDropdown);
         $(window).on('scroll resize', closeActiveDropdown);
         table.on('draw.dt', restoreActiveDropdownPortal);
 
